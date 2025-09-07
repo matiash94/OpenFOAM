@@ -1,0 +1,125 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+dynamicFvMesh       dynamicOversetFvMesh;
+
+motionSolverLibs (sixDoFRigidBodyMotion);
+
+motionSolver    sixDoFRigidBodyMotion;
+
+//libs            ("libmySixDoFRestraints.so");
+//libs            ("mySixDoFRestraints");
+
+
+displacementLaplacianCoeffs
+{
+    diffusivity     uniform 1;
+}
+
+
+dynamicOversetFvMeshCoeffs
+{
+//    layerRelax 0.3;
+}
+
+sixDoFRigidBodyMotionCoeffs
+{
+
+    accelerationRelaxation 0.9;
+    accelerationDamping 0.9;
+
+    patches         (wing);
+    innerDistance   1;
+    outerDistance   1.1;
+
+    mass            0.01291;
+   centreOfMass    (0.06 0 0);
+   momentOfInertia (1 1 9.3125e-6);
+   /*
+orientation //22.5degree
+(
+1 0 0
+0 1 0
+0 0 1
+);
+*/
+   g               (0 0 0);
+   rho             rhoInf;
+   rhoInf          1.225;
+   report          on;
+   
+  /*
+   initialConditions
+    {
+        angularVelocity (0 0 157.0); // Set your desired initial angular velocity
+    }
+*/
+ //angularVelocity (0 0 157.0); // Set your desired initial angular velocity
+  angularMomentum (0 0 1.462e-5);
+   solver
+   {
+       type symplectic;
+   }
+
+   constraints
+   {
+   
+    yLine
+    {
+        sixDoFRigidBodyMotionConstraint line;
+        centreOfRotation    (0.06 0 0);
+        direction           (0 1 0);
+    }
+    
+/*
+    yAxis
+    {
+        sixDoFRigidBodyMotionConstraint orientation;
+        centreOfRotation                (0 0 1);
+    }
+*/
+}
+
+
+restraints
+{
+    verticalSpring
+    {
+        sixDoFRigidBodyMotionRestraint linearSpring;
+
+        anchor          (0.0375 0 0);
+        refAttachmentPt (0.0375 0 0);
+        stiffness       14.34;
+        damping         0.00;
+        restLength      0;
+    }
+    
+     mynonAxialAngularSpring
+    {
+     sixDoFRigidBodyMotionRestraint        nonlinearAxialAngularSpring;
+     axis                                  (0 0 1);
+     stiffness                             0.229;  //units of Nm/rad
+     damping                               0.00;   //units of Nms/rad
+     //referenceOrientation                  $orientation;                //Neutral orientation.  Specified as a vector
+     //referenceOrientation                  (0 0 0);                //Neutral orientation.  Specified as a vector
+     //referenceOrientation                  0;                //Neutral orientation.  Specified as a vector
+     //referenceQuaternion (1 0 0 0);
+    }
+    
+
+}
+
+}
+// ************************************************************************* //
